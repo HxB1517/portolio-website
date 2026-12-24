@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2F2EF">
+  <meta name="description" content="VALEN Calibre 04. Механические часы, 3D-обзор и выбор материалов. Демонстрационный продукт.">
+  <title>VALEN — Calibre 04</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f2f2ef'/%3E%3Cpath d='M13 14h9l10 32 10-32h9L36 52h-8z' fill='%23111113'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#hero-title">К содержанию</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#hero" aria-label="VALEN — к обзору">VALEN<span>Horlogerie</span></a>
+      <nav class="navigation" aria-label="Навигация по продукту">
+        <a href="#hero" aria-current="location">Обзор</a>
+        <a href="#config">Конфигурация</a>
+        <a href="#order">Заказ</a>
+      </nav>
+    </div>
+  </header>
+  <noscript><p class="notice">Для 3D-просмотра, конфигуратора и заявки необходимо включить JavaScript.</p></noscript>
+  <main class="page">
+    <div class="product">
+      <section id="hero" class="overview" aria-labelledby="hero-title">
+        <h1 id="hero-title" tabindex="-1">Calibre 04</h1>
+        <p class="lead">Механические часы с ручным заводом и малой секундной стрелкой.</p>
+        <p class="model-note">Демонстрационная модель.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#config">Выбрать исполнение</a>
+          <a class="quiet-link overview-details" href="#specs">Характеристики</a>
+        </div>
+      </section>
+      <aside id="viewer" class="viewer" aria-label="Интерактивная модель часов">
+        <div id="stage" data-mode="rotate" role="img" aria-label="Трёхмерная модель CALIBRE 04"></div>
+        <div id="stage-meta">
+          <div class="viewer-header">
+            <span class="viewer-title">3D-обзор</span>
+            <div class="segmented" id="touch-mode" role="group" aria-label="Управление 3D">
+            <button type="button" class="mode-btn" id="mode-rotate" data-mode="rotate" aria-pressed="true" aria-controls="stage"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5.5C7 3.8 12.6 3.8 15 6c2.8 2.4 1 5.9-2.7 7.1M7 14.5h-3v-3m0 3c3.4-3 5.3-5.8 5-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Крутить 3D</button>
+            <button type="button" class="mode-btn" id="mode-scroll" data-mode="scroll" aria-pressed="false" aria-controls="stage"><svg width="15" height="17" viewBox="0 0 17 20" fill="none" aria-hidden="true"><path d="M8.5 3v14M4.6 6.8 8.5 3l3.9 3.8M4.6 13.2 8.5 17l3.9-3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Листать</button>
+            </div>
+          </div>
+          <div class="view-controls" role="group" aria-label="Ракурс модели">
+            <button class="view-btn" type="button" data-view="threequarter" aria-pressed="true">3/4</button>
+            <button class="view-btn" type="button" data-view="front" aria-pressed="false">Фронт</button>
+            <button class="view-btn" type="button" data-view="profile" aria-pressed="false">Профиль</button>
+            <button class="view-btn" type="button" data-view="back" aria-pressed="false">Задняя</button>
+            <button class="view-btn reset-btn" type="button" data-view="reset" aria-label="Сбросить ракурс">Сброс</button>
+          </div>
+          <p class="viewer-hint" id="view-hint">Потяните для вращения · колесо / щипок — масштаб</p>
+          <p class="view-status" id="view-status" hidden role="status" aria-live="polite"></p>
+          <p class="stage-error" id="stage-error" hidden role="status" aria-live="polite"></p>
+          <div id="loader" class="loader" role="progressbar" aria-label="Загрузка модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="loader-label"><span>Загрузка 3D</span><span id="progress-text">0%</span></div>
+            <div class="load-track"><i id="progress-bar"></i></div>
+          </div>
+        </div>
+      </aside>
+
+      <section id="specs" class="specifications" aria-labelledby="specs-title">
+        <h2 id="specs-title">Характеристики</h2>
+        <dl class="facts">
+          <div><dt>Диаметр</dt><dd>39.5 <span>мм</span></dd></div>
+          <div><dt>Толщина</dt><dd>9.8 <span>мм</span></dd></div>
+          <div><dt>Запас хода</dt><dd>72 <span>ч</span></dd></div>
+          <div><dt>Водозащита</dt><dd>5 <span>ATM</span></dd></div>
+        </dl>
+        <dl class="spec-list">
+          <div><dt>Механизм</dt><dd>Ручной завод</dd></div>
+          <div><dt>Индикация</dt><dd>Часы, минуты, малая секунда</dd></div>
+          <div><dt>Стекло</dt><dd>Сапфир</dd></div>
+        </dl>
+        <p class="fineprint">Параметры концепта, не серийного изделия.</p>
+      </section>
+
+      <section class="configurator" id="config" aria-labelledby="config-title">
+        <h2 id="config-title">Конфигурация</h2>
+        <p class="section-copy">Выберите корпус, циферблат и ремешок.</p>
+        <div id="appearance-controls" class="appearance">
+          <fieldset class="option-group">
+            <legend>Корпус</legend>
+            <span class="selected-value" id="finish-label">Сталь</span>
+            <div class="option-row">
+              <button type="button" class="option" data-finish="steel" aria-pressed="true"><span class="material steel" aria-hidden="true"></span><span>Сталь</span></button>
+              <button type="button" class="option" data-finish="pvd" aria-pressed="false"><span class="material pvd" aria-hidden="true"></span><span>Чёрный PVD</span></button>
+              <button type="button" class="option" data-finish="titanium" aria-pressed="false"><span class="material titanium" aria-hidden="true"></span><span>Титан</span></button>
+            </div>
+          </fieldset>
+          <fieldset class="option-group">
+            <legend>Циферблат</legend>
+            <span class="selected-value" id="dial-label">Чёрный</span>
+            <div class="option-row">
+              <button type="button" class="option" data-dial="black" aria-pressed="true"><span class="material black" aria-hidden="true"></span><span>Чёрный</span></button>
+              <button type="button" class="option" data-dial="white" aria-pressed="false"><span class="material white" aria-hidden="true"></span><span>Белый</span></button>
+              <button type="button" class="option" data-dial="blue" aria-pressed="false"><span class="material blue" aria-hidden="true"></span><span>Тёмно-синий</span></button>
+            </div>
+          </fieldset>
+          <fieldset class="option-group">
+            <legend>Ремешок</legend>
+            <span class="selected-value" id="strap-label">Браслет</span>
+            <div class="option-row">
+              <button type="button" class="option" data-strap="bracelet" aria-pressed="true"><span class="material bracelet" aria-hidden="true"></span><span>Браслет</span></button>
+              <button type="button" class="option" data-strap="rubber" aria-pressed="false"><span class="material rubber" aria-hidden="true"></span><span>Каучук</span></button>
+              <button type="button" class="option" data-strap="leather" aria-pressed="false"><span class="material leather" aria-hidden="true"></span><span>Коричневая кожа</span></button>
+            </div>
+          </fieldset>
+        </div>
+        <p id="appearance-note" class="fineprint" hidden></p>
+        <div class="config-actions">
+          <a class="secondary" id="config-scroll-link" href="#viewer">Посмотреть 3D</a>
+          <a class="primary" href="#order">К заказу</a>
+        </div>
+      </section>
+    </div>
+    <section class="order" id="order" aria-labelledby="order-title">
+      <div class="order-info">
+        <h2 id="order-title">Заказ</h2>
+        <p class="section-copy">Ваш Calibre 04</p>
+        <div id="order-summary" aria-live="polite">
+          <dl class="summary-list">
+            <div><dt>Корпус</dt><dd id="order-finish">Сталь</dd></div>
+            <div><dt>Циферблат</dt><dd id="order-dial">Чёрный</dd></div>
+            <div><dt>Ремешок</dt><dd id="order-strap">Браслет</dd></div>
+          </dl>
+        </div>
+        <dl class="summary-list summary-purchase">
+          <div><dt>Цена</dt><dd>Уточняется</dd></div>
+          <div><dt>Срок изготовления</dt><dd>Уточняется</dd></div>
+        </dl>
+        <a class="quiet-link" href="#config">Изменить конфигурацию</a>
+      </div>
+      <form class="order-form" id="order-form" novalidate>
+        <div class="field"><label for="guest-name">Имя</label><input id="guest-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="name-error"><p id="name-error" class="field-error" hidden></p></div>
+        <div class="field"><label for="guest-contact">Telegram или почта</label><input id="guest-contact" name="contact" type="text" autocomplete="off" placeholder="@username / email" required maxlength="254" aria-describedby="contact-error"><p id="contact-error" class="field-error" hidden></p></div>
+        <div class="field"><label for="guest-comment">Комментарий <span>(необязательно)</span></label><textarea id="guest-comment" name="comment" rows="3" maxlength="1000" placeholder="Дополнительные пожелания"></textarea></div>
+        <button type="submit" class="primary order-submit">Оставить заявку</button>
+        <p class="fineprint">Демонстрационная форма. Заявка сохраняется на устройстве, без отправки и оплаты.</p>
+        <div id="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <footer class="footer">
+    <div><b>VALEN</b></div>
+    <a class="credits" href="./ASSET-CREDITS.md">Источники и лицензии<br>Dress Watch · vinish.dev · CC BY 4.0 <span>· материалы и ремешки адаптированы</span></a>
+    <a class="quiet-link" href="#hero">К началу</a>
+  </footer>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
