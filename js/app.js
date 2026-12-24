@@ -12,12 +12,107 @@ const labels={
   dial:{black:'Чёрный',white:'Белый',blue:'Тёмно-синий'},
   strap:{bracelet:'Стальной браслет',rubber:'Чёрный каучук',leather:'Тёмно-коричневая кожа'}
 };
+const pricing={
+  base:185000,
+  finish:{steel:0,pvd:15000,titanium:25000},
+  dial:{black:0,white:0,blue:0},
+  strap:{bracelet:0,rubber:-12000,leather:-8000}
+};
+const leadDays={steel:14,pvd:18,titanium:21};
+const priceFormatter=new Intl.NumberFormat('ru-RU');
 const choice={finish:'steel',dial:'black',strap:'bracelet'};
 const methods={finish:'setFinish',dial:'setDial',strap:'setStrap'};
 let watch=null,moveToView=()=>{},refreshBounds=()=>{},syncTouchMode=()=>{},hasFailure=false;
 let currentView='threequarter',touchMode='rotate';
 const viewLabels={threequarter:'¾',front:'Фронт',profile:'Профиль',back:'Задняя крышка'};
 let progress=0,loaderDone=false;
+
+function formatPrice(amount){
+  return priceFormatter.format(amount)+' ₽';
+}
+function formatDays(n){
+  const mod100=n%100,mod10=n%10;
+  if(mod100>=11&&mod100<=14)return n+' дней';
+  if(mod10===1)return n+' день';
+  if(mod10>=2&&mod10<=4)return n+' дня';
+  return n+' дней';
+}
+function calculateOrder(){
+  const total=pricing.base+(pricing.finish[choice.finish]||0)+(pricing.dial[choice.dial]||0)+(pricing.strap[choice.strap]||0);
+  const days=leadDays[choice.finish]||14;
+  return {price:formatPrice(total),lead:formatDays(days)};
+}
+function syncViewerStickyHeight(){
+  if(!viewer)return;
+  const h=Math.round(viewer.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--viewer-sticky-h',h+'px');
+}
+syncViewerStickyHeight();
+if(window.ResizeObserver&&viewer){
+  new ResizeObserver(syncViewerStickyHeight).observe(viewer);
+}else{
+  window.addEventListener('resize',syncViewerStickyHeight,{passive:true});
+}
+
+/* Sticky header active section highlight via IntersectionObserver. */
+(function initNavigationObserver(){
+  const links=qa('.navigation a[href^="#"]');
+  if(!links.length)return;
+  const items=links.map(link=>{
+    const id=link.getAttribute('href').slice(1);
+    return {id,link,section:q('#'+id)};
+  }).filter(item=>item.section);
+  if(!items.length)return;
+
+  let activeId=items[0].id;
+  let lockUntil=0;
+  const visibleMap=new Map();
+
+  function setActive(id){
+    if(!id||id===activeId)return;
+    activeId=id;
+    for(const item of items){
+      if(item.id===id)item.link.setAttribute('aria-current','location');
+      else item.link.removeAttribute('aria-current');
+    }
+  }
+  function resolveActive(){
+    if(performance.now()<lockUntil)return;
+    const doc=document.documentElement;
+    if(window.scrollY<40){setActive(items[0].id);return;}
+    if(window.innerHeight+window.scrollY>=doc.scrollHeight-24){setActive(items[items.length-1].id);return;}
+    const headerHeight=q('.masthead')?.getBoundingClientRect().height||64;
+    const stickyExtra=small.matches&&viewer&&getComputedStyle(viewer).position==='sticky'?viewer.getBoundingClientRect().height:0;
+    const thresholdY=headerHeight+stickyExtra+48;
+    const intersecting=items.filter(item=>visibleMap.get(item.id));
+    if(intersecting.length){
+      intersecting.sort((a,b)=>Math.abs(a.section.getBoundingClientRect().top-thresholdY)-Math.abs(b.section.getBoundingClientRect().top-thresholdY));
+      setActive(intersecting[0].id);
+      return;
+    }
+    let fallback=items[0].id;
+    for(const item of items){
+      if(item.section.getBoundingClientRect().top<=thresholdY)fallback=item.id;
+    }
+    setActive(fallback);
+  }
+  for(const item of items){
+    item.link.addEventListener('click',()=>{
+      lockUntil=performance.now()+650;
+      setActive(item.id);
+    });
+  }
+  if(window.IntersectionObserver){
+    const navObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries)visibleMap.set(entry.target.id,entry.isIntersecting);
+      resolveActive();
+    },{rootMargin:'-18% 0px -52% 0px',threshold:[0,.1,.25,.5,.75,1]});
+    for(const item of items)navObserver.observe(item.section);
+  }
+  window.addEventListener('scroll',resolveActive,{passive:true});
+  window.addEventListener('resize',resolveActive,{passive:true});
+  resolveActive();
+})();
 
 function progressTo(n){
   progress=Math.max(progress,Math.round(clamp(n,0,100)));
@@ -29,7 +124,7 @@ function progressTo(n){
 function releaseLoader(){
   if(loaderDone)return;loaderDone=true;progressTo(100);
   const el=q('#loader');if(!el)return;
-  requestAnimationFrame(()=>{el.classList.add('is-done');el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>{el.hidden=true;},reduce.matches?0:340);});
+  requestAnimationFrame(()=>{el.classList.add('is-done');el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>{el.hidden=true;syncViewerStickyHeight();},reduce.matches?0:340);});
 }
 function updateLabels(){
   for(const key of Object.keys(choice)){
@@ -37,8 +132,12 @@ function updateLabels(){
     for(const button of qa('button[data-'+key+']'))button.setAttribute('aria-pressed',String(button.dataset[key]===selected));
     for(const selector of ['#'+key+'-label','#order-'+key]){const e=q(selector);if(e)e.textContent=labels[key][selected];}
   }
+  const {price,lead}=calculateOrder();
+  const priceEl=q('#order-price'),leadEl=q('#order-lead');
+  if(priceEl)priceEl.textContent=price;
+  if(leadEl)leadEl.textContent=lead;
   const summary=q('#order-summary');
-  if(summary&&!q('#order-finish',summary))summary.textContent=[labels.finish[choice.finish],labels.dial[choice.dial],labels.strap[choice.strap]].join(' / ');
+  if(summary&&!q('#order-finish',summary))summary.textContent=[labels.finish[choice.finish],labels.dial[choice.dial],labels.strap[choice.strap],price,lead].join(' / ');
 }
 function select(key,value){
   const alias=key==='strap'&&value==='steel'?'bracelet':value;
@@ -110,10 +209,11 @@ if(form){
     if(!nameValid||!contactValid||comment.length>commentLimit){
       (!nameValid?inputName:!contactValid?inputContact:inputComment)?.focus();return;
     }
-    const card={model:'VALEN Calibre 04',name,contact,comment,finish:labels.finish[choice.finish],dial:labels.dial[choice.dial],strap:labels.strap[choice.strap],date:new Date().toISOString()};
+    const {price,lead}=calculateOrder();
+    const card={model:'VALEN Calibre 04',name,contact,comment,finish:labels.finish[choice.finish],dial:labels.dial[choice.dial],strap:labels.strap[choice.strap],price,lead,date:new Date().toISOString()};
     let saved=false;try{localStorage.setItem('valen:order:v3',JSON.stringify(card));saved=true;}catch{}
     status.textContent=saved?'Карточка заказа сохранена на устройстве. Данные не отправлены. ':'Карточка заказа подготовлена. Данные не отправлены. ';
-    const content=['VALEN HORLOGERIE','CALIBRE 04 — КАРТОЧКА ЗАКАЗА','', 'Имя: '+name,'Контакт: '+contact,'Корпус: '+card.finish,'Циферблат: '+card.dial,'Ремешок: '+card.strap,'Комментарий: '+comment,'Дата: '+new Date(card.date).toLocaleDateString('ru-RU'),'','Локальная копия. Заказ не передан в ателье.'].join('\n');
+    const content=['VALEN HORLOGERIE','CALIBRE 04 — КАРТОЧКА ЗАКАЗА','','Имя: '+name,'Контакт: '+contact,'Корпус: '+card.finish,'Циферблат: '+card.dial,'Ремешок: '+card.strap,'Цена: '+card.price,'Срок изготовления: '+card.lead,'Комментарий: '+comment,'Дата: '+new Date(card.date).toLocaleDateString('ru-RU'),'','Локальная копия. Заказ не передан в ателье.'].join('\n');
     blobUrl=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'}));
     const a=document.createElement('a');a.href=blobUrl;a.download='VALEN-Calibre-04-order.txt';a.textContent='Скачать карточку';status.append(a);
   });
